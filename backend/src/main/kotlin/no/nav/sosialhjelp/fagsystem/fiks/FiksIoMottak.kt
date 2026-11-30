@@ -96,24 +96,20 @@ class FiksIoMottak(
             svar.ack()
         } catch (e: Exception) {
             log.error("Feil ved håndtering av Fiks IO-melding ${melding.meldingId.uuid}: ${e.javaClass.simpleName}")
-            svar.nackWithRequeue()
+            svar.rejectWithRequeue()
         }
     }
 
     private fun handleEttersendelse(melding: MottattMelding) {
         val meldingId = melding.meldingId.uuid
-        try {
-            val innhold = lesFiksIoInnhold(melding.dekryptertZipStream, objectMapper)
-            val digisosId = innhold.digisosId
-            val vedlegg = innhold.vedlegg
-            if (digisosId == null || vedlegg == null) {
-                log.warn("Ettersendelse meldingId=$meldingId mangler digisosId eller vedlegg.json")
-                return
-            }
-            runBlocking(Dispatchers.IO) { service.registrerEttersendelse(digisosId, meldingId, innhold.eksternRef, vedlegg) }
-        } catch (e: Exception) {
-            log.error("Kunne ikke behandle ettersendelse meldingId=$meldingId: ${e.javaClass.simpleName}")
+        val innhold = lesFiksIoInnhold(melding.dekryptertZipStream, objectMapper)
+        val digisosId = innhold.digisosId
+        val vedlegg = innhold.vedlegg
+        if (digisosId == null || vedlegg == null) {
+            log.warn("Ettersendelse meldingId=$meldingId mangler digisosId eller vedlegg.json")
+            return
         }
+        runBlocking(Dispatchers.IO) { service.registrerEttersendelse(digisosId, meldingId, innhold.eksternRef, vedlegg) }
     }
 
     override fun close() {
