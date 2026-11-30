@@ -44,11 +44,11 @@ class FiksIoMottakTest {
             svar.svar(MELDINGSTYPE_ETTERSENDELSE_MOTTATT)
             svar.ack()
         }
-        verify(exactly = 0) { svar.nackWithRequeue() }
+        verify(exactly = 0) { svar.rejectWithRequeue() }
     }
 
     @Test
-    fun `bekrefter ettersendelse selv om registrering feiler`() {
+    fun `prøv på nytt når registrering feiler`() {
         val digisosId = UUID.randomUUID()
         val service = mockk<FagsystemService>(relaxed = true)
         coEvery { service.registrerEttersendelse(any(), any(), any(), any()) } throws RuntimeException("x")
@@ -59,11 +59,11 @@ class FiksIoMottakTest {
         mottak.handle(melding, svar)
 
         coVerify(exactly = 1) { service.registrerEttersendelse(any(), any(), any(), any()) }
-        verify {
+        verify { svar.rejectWithRequeue() }
+        verify(exactly = 0) {
             svar.svar(MELDINGSTYPE_ETTERSENDELSE_MOTTATT)
             svar.ack()
         }
-        verify(exactly = 0) { svar.nackWithRequeue() }
     }
 
     private fun nyttMottak(service: FagsystemService) =
