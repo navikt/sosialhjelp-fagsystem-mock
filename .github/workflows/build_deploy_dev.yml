@@ -57,6 +57,7 @@ jobs:
         with:
           team: teamdigisos
           tag: latest
+          platforms: linux/amd64,linux/arm64/v8
           image_suffix: ${{ matrix.variant }}
       - name: Deploy
         uses: nais/deploy/actions/deploy@v2
