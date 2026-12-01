@@ -32,7 +32,7 @@ const BehandleSoknadPanel = () => {
     return (
       <div>
         <SaksOversiktView soknad={soknad} />
-        <KlagerView fiksDigisosId={soknad.fiksDigisosId} />
+        <KlagerView soknad={soknad} />
         <DokumentasjonEtterspurtOversiktView soknad={soknad} />
 
         <Heading size="medium" level="2" spacing>
