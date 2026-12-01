@@ -91,7 +91,15 @@ class FiksIoMottak(
                     handleEttersendelse(melding)
                     svar.svar(MELDINGSTYPE_ETTERSENDELSE_MOTTATT)
                 }
-                else -> log.warn("Ukjent meldingstype ${melding.meldingType}, ack uten svar")
+                else -> {
+                    val struktur =
+                        runCatching { beskrivZipStruktur(melding.dekryptertZipStream, objectMapper) }
+                            .getOrElse { "kunne ikke lese zip: ${it.javaClass.simpleName}" }
+                    log.warn(
+                        "Ukjent meldingstype ${melding.meldingType} meldingId=${melding.meldingId.uuid} " +
+                            "svarPaMelding=${melding.svarPaMelding?.uuid} $struktur, ack uten svar",
+                    )
+                }
             }
             svar.ack()
         } catch (e: Exception) {
