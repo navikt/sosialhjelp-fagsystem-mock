@@ -2,6 +2,7 @@ import React from "react";
 import { RootState } from "../../../store";
 import { shallowEqual, useSelector } from "react-redux";
 import SaksOversiktView from "../saksOversiktView/SaksOversiktView";
+import KlagerView from "../klage/KlagerView";
 import { getFsSoknadByFiksDigisosId } from "../../../utils/utilityFunctions";
 import VilkarOversiktView from "../vilkar/VilkarOversiktView";
 import DokumentasjonkravOversiktView from "../dokumentasjonskrav/DokumentasjonkravOversiktView";
@@ -31,6 +32,7 @@ const BehandleSoknadPanel = () => {
     return (
       <div>
         <SaksOversiktView soknad={soknad} />
+        <KlagerView fiksDigisosId={soknad.fiksDigisosId} />
         <DokumentasjonEtterspurtOversiktView soknad={soknad} />
 
         <Heading size="medium" level="2" spacing>

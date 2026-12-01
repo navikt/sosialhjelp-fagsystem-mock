@@ -11,10 +11,12 @@ import io.mockk.verify
 import kotlinx.coroutines.test.runTest
 import no.nav.sosialhjelp.fagsystem.db.Kilde
 import no.nav.sosialhjelp.fagsystem.db.EttersendelseRepository
+import no.nav.sosialhjelp.fagsystem.db.KlageRepository
 import no.nav.sosialhjelp.fagsystem.db.Sak
 import no.nav.sosialhjelp.fagsystem.db.SakRepository
 import no.nav.sosialhjelp.fagsystem.fiks.EttersendtVedlegg
 import no.nav.sosialhjelp.fagsystem.fiks.FiksDigisosClient
+import no.nav.sosialhjelp.fagsystem.fiks.KlageInnhold
 import java.time.OffsetDateTime
 import java.util.UUID
 import kotlin.test.Test
@@ -25,11 +27,43 @@ class FagsystemServiceTest {
     private val meldingId = UUID.randomUUID()
     private val repository = mockk<SakRepository>(relaxed = true)
     private val ettersendelser = mockk<EttersendelseRepository>(relaxed = true)
+    private val klager = mockk<KlageRepository>(relaxed = true)
     private val fiks = mockk<FiksDigisosClient>(relaxed = true)
-    private val service = FagsystemService(repository, ettersendelser, fiks, orgId, objectMapper)
+    private val service = FagsystemService(repository, ettersendelser, klager, fiks, orgId, objectMapper)
 
     private val sak =
         Sak(id, orgId, Kilde.FIKS_IO, "ref", OffsetDateTime.now(), OffsetDateTime.now())
+
+    @Test
+    fun `registrerer klage med hele klage json`() {
+        every { repository.hent(id) } returns mockk()
+        val json = slot<String>()
+        every { klager.lagre(any(), meldingId, capture(json)) } returns true
+
+        service.registrerKlage(klage(), meldingId) shouldBe true
+
+        json.captured shouldBe """{"klageId":"k"}"""
+    }
+
+    @Test
+    fun `klage for ukjent sak kaster og lagres ikke`() {
+        every { repository.hent(id) } returns null
+
+        runCatching { service.registrerKlage(klage(), meldingId) }.exceptionOrNull()?.javaClass shouldBe
+            IllegalStateException::class.java
+        verify(exactly = 0) { klager.lagre(any(), any(), any()) }
+    }
+
+    private fun klage() =
+        KlageInnhold(
+            klageId = UUID.randomUUID(),
+            digisosId = id,
+            vedtakReferanse = "vedtak-1",
+            vedtakFilreferanseId = "fil-1",
+            innsendingstidspunkt = null,
+            klageTekst = "Uenig",
+            klageJson = objectMapper.readTree("""{"klageId":"k"}"""),
+        )
 
     @Test
     fun `opprettet sak lagrer soker fnr`() =

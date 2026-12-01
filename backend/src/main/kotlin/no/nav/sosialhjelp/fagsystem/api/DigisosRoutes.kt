@@ -17,6 +17,7 @@ import io.ktor.utils.io.jvm.javaio.toInputStream
 import no.nav.sosialhjelp.fagsystem.FagsystemService
 import no.nav.sosialhjelp.fagsystem.auth.AzureAuth
 import no.nav.sosialhjelp.fagsystem.auth.azureAuthPlugin
+import java.util.UUID
 
 private const val MAKS_FILSTORRELSE = 10L * 1024 * 1024
 
@@ -26,6 +27,13 @@ fun Route.digisosRoutes(
 ) {
     route("/api/v1") {
         install(azureAuthPlugin(azureAuth))
+        get("/digisosapi/{fiksDigisosId}/klager") {
+            val digisosId = UUID.fromString(call.parameters["fiksDigisosId"]!!)
+            call.respond(
+                service.hentKlager(digisosId).map(KlageDto::fra),
+            )
+        }
+
         post("/digisosapi/oppdaterDigisosSak") {
             val fiksDigisosId = call.request.queryParameters["fiksDigisosId"]
             val fnr = call.request.queryParameters["fnr"]
