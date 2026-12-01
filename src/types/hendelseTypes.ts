@@ -96,6 +96,7 @@ export interface Utbetaling {
 export interface VedtakFattet {
   type: HendelseType.VedtakFattet;
   hendelsestidspunkt: string;
+  vedtaksreferanse: string;
   saksreferanse: string;
   utfall: Utfall | null;
   vedtaksfil: { referanse: Svarut | Dokumentlager };

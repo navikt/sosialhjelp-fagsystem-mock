@@ -40,6 +40,9 @@ describe("opplasting av hendelsesdokument", () => {
     const hendelse = JSON.parse(fetchMock.mock.calls[1][1].body).sak.soker.hendelser.at(-1);
     expect(hendelse).toMatchObject({
       type: "vedtakFattet",
+      vedtaksreferanse: expect.stringMatching(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+      ),
       vedtaksfil: { referanse: { type: "dokumentlager", id: dokumentId } },
       vedlegg: [],
     });

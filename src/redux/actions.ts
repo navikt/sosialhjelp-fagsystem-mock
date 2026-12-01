@@ -164,6 +164,7 @@ export const sendPdfOgOppdaterVedtakFattet = (
     const nyHendelse: VedtakFattet = {
       type: HendelseType.VedtakFattet,
       hendelsestidspunkt: getNow(),
+      vedtaksreferanse: crypto.randomUUID(),
       saksreferanse: saksreferanse,
       utfall: vedtakFattetUtfall,
       vedtaksfil: {
