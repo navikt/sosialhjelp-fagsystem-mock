@@ -110,7 +110,7 @@ class FiksIoMottakTest {
 
         nyttMottak(service).handle(klagemelding(digisosId, digisosId), svar)
 
-        verify { svar.nackWithRequeue() }
+        verify { svar.rejectWithRequeue() }
         verify(exactly = 0) { svar.ack() }
     }
 
