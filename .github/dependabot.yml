@@ -42,7 +42,7 @@ updates:
       prefix: "[npm]"
 
   - package-ecosystem: "gradle"
-    directory: "/"
+    directory: "/backend"
     schedule:
       interval: "daily"
     commit-message:
