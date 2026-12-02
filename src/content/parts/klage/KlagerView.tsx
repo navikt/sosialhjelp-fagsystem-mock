@@ -38,11 +38,13 @@ const beskrivVedtak = (soknad: FsSoknad, klage: Klage): string => {
       h.type === HendelseType.VedtakFattet &&
       h.vedtaksfil.referanse.id === klage.vedtakFilreferanseId,
   );
-  if (!vedtak) return `ukjent vedtak (ref. ${klage.vedtakReferanse ?? "mangler"})`;
+  if (!vedtak)
+    return `ukjent vedtak (ref. ${klage.vedtakReferanse ?? "mangler"})`;
   const tittel = hendelser
     .filter(
       (h): h is SaksStatus =>
-        h.type === HendelseType.SaksStatus && h.referanse === vedtak.saksreferanse,
+        h.type === HendelseType.SaksStatus &&
+        h.referanse === vedtak.saksreferanse,
     )
     .reduce<string | null>((siste, h) => h.tittel ?? siste, null);
   const utfall = vedtak.utfall ? utfallTekst[vedtak.utfall] : "Uten utfall";
@@ -52,7 +54,9 @@ const beskrivVedtak = (soknad: FsSoknad, klage: Klage): string => {
 /** Klager mottatt fra Fiks IO for søknaden. Hentes på nytt når vinduet får fokus. */
 const KlagerView = ({ soknad }: { soknad: FsSoknad }) => {
   const fiksDigisosId = soknad.fiksDigisosId;
-  const target = useSelector((state: RootState) => state.model.proxyInfo?.target);
+  const target = useSelector(
+    (state: RootState) => state.model.proxyInfo?.target,
+  );
   const [klager, setKlager] = useState<Klage[]>([]);
 
   const get = useCallback(() => {
@@ -86,8 +90,16 @@ const KlagerView = ({ soknad }: { soknad: FsSoknad }) => {
               Sendt {formaterTidspunkt(klage.innsendingstidspunkt)}, mottatt{" "}
               {formaterTidspunkt(klage.mottatt)}
             </Detail>
-            <BodyLong style={{ whiteSpace: "pre-wrap" }}>
-              {klage.klageTekst ?? "Ingen begrunnelse"}
+            <BodyLong
+              style={{
+                whiteSpace: "pre-wrap",
+                maxHeight: "15rem",
+                overflowY: "auto",
+              }}
+              tabIndex={0}
+            >
+              {klage.klageTekst?.replace(/\n{3,}/g, "\n\n") ??
+                "Ingen begrunnelse"}
             </BodyLong>
           </div>
         ))}
