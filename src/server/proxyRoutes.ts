@@ -31,6 +31,12 @@ const rules: RouteRule[] = [
     fiks: (m) => `api/v1/digisosapi/${m[1]}/innsynsfil`,
   },
   {
+    pattern: new RegExp(`^digisosapi/${ID}/klager$`),
+    methods: ["GET"],
+    mockAlt: null,
+    fiks: (m) => `api/v1/digisosapi/${m[1]}/klager`,
+  },
+  {
     pattern: new RegExp(`^digisosapi/${ID}/filOpplasting$`),
     methods: ["POST"],
     mockAlt: (m) => `innsyn-api/api/v1/digisosapi/${m[1]}/filOpplasting`,

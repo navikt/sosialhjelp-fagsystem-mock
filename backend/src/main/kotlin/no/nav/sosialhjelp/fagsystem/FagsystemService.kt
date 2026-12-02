@@ -5,10 +5,13 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.databind.node.ArrayNode
 import com.fasterxml.jackson.databind.node.ObjectNode
 import no.nav.sosialhjelp.fagsystem.db.EttersendelseRepository
+import no.nav.sosialhjelp.fagsystem.db.Klage
+import no.nav.sosialhjelp.fagsystem.db.KlageRepository
 import no.nav.sosialhjelp.fagsystem.db.Sak
 import no.nav.sosialhjelp.fagsystem.db.SakRepository
 import no.nav.sosialhjelp.fagsystem.fiks.EttersendtVedlegg
 import no.nav.sosialhjelp.fagsystem.fiks.FiksDigisosClient
+import no.nav.sosialhjelp.fagsystem.fiks.KlageInnhold
 import org.slf4j.LoggerFactory
 import java.time.Instant
 import java.util.UUID
@@ -24,6 +27,7 @@ private val log = LoggerFactory.getLogger(FagsystemService::class.java)
 class FagsystemService(
     private val repository: SakRepository,
     private val ettersendelser: EttersendelseRepository,
+    private val klager: KlageRepository,
     private val fiks: FiksDigisosClient?,
     private val fiksOrgId: UUID?,
     private val objectMapper: ObjectMapper,
@@ -76,6 +80,13 @@ class FagsystemService(
         fiksOrFail().oppdaterSak(digisosId, json)
         repository.oppdaterDigisosSoker(digisosId, json)
     }
+
+    fun registrerKlage(klage: KlageInnhold, meldingId: UUID): Boolean {
+        checkNotNull(repository.hent(klage.digisosId)) { "Fant ikke sak for klage meldingId=$meldingId" }
+        return klager.lagre(klage, meldingId, objectMapper.writeValueAsString(klage.klageJson))
+    }
+
+    fun hentKlager(digisosId: UUID): List<Klage> = klager.hentForSak(digisosId)
 
     suspend fun registrerEttersendelse(digisosId: UUID, meldingId: UUID, eksternRef: String?, vedlegg: List<EttersendtVedlegg>) {
         if (repository.hent(digisosId) == null) {

@@ -11,6 +11,7 @@ internal data class FiksIoInnhold(
     val eksternRef: String?,
     val sokerFnr: String?,
     val vedlegg: List<EttersendtVedlegg>?,
+    val klage: JsonNode? = null,
 )
 
 internal const val MAKS_JSON_BYTES = 1_048_576
@@ -21,12 +22,13 @@ internal const val MAKS_JSON_BYTES = 1_048_576
  */
 internal fun lesFiksIoInnhold(zip: ZipInputStream, objectMapper: ObjectMapper): FiksIoInnhold {
     val jsonFiler = lesJsonFiler(zip, objectMapper)
-    val metadata = jsonFiler.firstOrNull { it.hasNonNull("digisosId") }
+    val metadata = jsonFiler.firstOrNull { it.hasNonNull("digisosId") && !it.has("klageId") }
     return FiksIoInnhold(
         digisosId = metadata?.let { UUID.fromString(it.path("digisosId").asText()) },
         eksternRef = metadata?.path("eksternRef")?.asText(null),
         sokerFnr = jsonFiler.firstNotNullOfOrNull(::lesSokerFnr),
         vedlegg = jsonFiler.firstOrNull { it.path("vedlegg").isArray }?.let(EttersendtVedlegg::fraVedleggJson),
+        klage = jsonFiler.firstOrNull { it.has("klageId") && it.has("vedtakReferanse") },
     )
 }
 

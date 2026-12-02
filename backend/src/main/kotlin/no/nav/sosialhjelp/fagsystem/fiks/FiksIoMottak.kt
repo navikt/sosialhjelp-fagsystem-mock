@@ -26,6 +26,8 @@ const val MELDINGSTYPE_SOKNAD = "no.nav.digisos.soknad.v1"
 const val MELDINGSTYPE_ETTERSENDELSE = "no.nav.digisos.ettersendelse.v1"
 const val MELDINGSTYPE_SOKNAD_MOTTATT = "no.nav.digisos.soknad.mottatt.v1"
 const val MELDINGSTYPE_ETTERSENDELSE_MOTTATT = "no.nav.digisos.ettersendelse.mottatt.v1"
+const val MELDINGSTYPE_KLAGE = "no.nav.digisos.klage.v1"
+const val MELDINGSTYPE_KLAGE_MOTTATT = "no.nav.digisos.klage.mottatt.v1"
 
 /**
  * For hver søknad: les digisosId fra meldingen, lagre saken, opprett initiell
@@ -73,7 +75,7 @@ class FiksIoMottak(
     internal fun handle(melding: MottattMelding, svar: SvarSender) {
         try {
             when (melding.meldingType) {
-                MELDINGSTYPE_SOKNAD -> {
+                MELDINGSTYPE_SOKNAD -> { //todo flytt ut i funksjon
                     val innhold = lesFiksIoInnhold(melding.dekryptertZipStream, objectMapper)
                     val digisosId = innhold.digisosId ?: throw IllegalArgumentException("Fant ikke digisosId i meldingen")
                     repository.lagreMottatt(
@@ -90,6 +92,10 @@ class FiksIoMottak(
                 MELDINGSTYPE_ETTERSENDELSE -> {
                     handleEttersendelse(melding)
                     svar.svar(MELDINGSTYPE_ETTERSENDELSE_MOTTATT)
+                }
+                MELDINGSTYPE_KLAGE -> {
+                    handleKlage(melding)
+                    svar.svar(MELDINGSTYPE_KLAGE_MOTTATT)
                 }
                 else -> log.warn("Ukjent meldingstype ${melding.meldingType}, ack uten svar")
             }
@@ -110,6 +116,27 @@ class FiksIoMottak(
             return
         }
         runBlocking(Dispatchers.IO) { service.registrerEttersendelse(digisosId, meldingId, innhold.eksternRef, vedlegg) }
+    }
+
+    private fun handleKlage(melding: MottattMelding) {
+        val meldingId = melding.meldingId.uuid
+        val innhold = lesFiksIoInnhold(melding.dekryptertZipStream, objectMapper)
+        val klageNode = innhold.klage
+        if (innhold.digisosId == null || klageNode == null) {
+            log.warn("Klage meldingId=$meldingId mangler digisosId eller klage.json")
+            return
+        }
+        val klage =
+            runCatching { lesKlage(klageNode) }.getOrElse {
+                log.warn("Klage meldingId=$meldingId har ugyldig klage.json: ${it.javaClass.simpleName}")
+                return
+            }
+        if (klage.digisosId != innhold.digisosId) {
+            log.warn("Klage meldingId=$meldingId har ulik digisosId i metadata og klage.json")
+            return
+        }
+        val ny = service.registrerKlage(klage, meldingId)
+        log.info("${if (ny) "Mottok" else "Mottok på nytt"} klage klageId=${klage.klageId} digisosId=${klage.digisosId}")
     }
 
     override fun close() {
