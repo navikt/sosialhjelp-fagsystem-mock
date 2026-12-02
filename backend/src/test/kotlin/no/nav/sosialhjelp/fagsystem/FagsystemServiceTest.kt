@@ -35,7 +35,7 @@ class FagsystemServiceTest {
         Sak(id, orgId, Kilde.FIKS_IO, "ref", OffsetDateTime.now(), OffsetDateTime.now())
 
     @Test
-    fun `registrerer klage med hele klage json`() {
+    fun `registrerer klage`() {
         every { repository.hent(id) } returns mockk()
         val json = slot<String>()
         every { klager.lagre(any(), meldingId, capture(json)) } returns true
