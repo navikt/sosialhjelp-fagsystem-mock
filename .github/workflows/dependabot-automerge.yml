@@ -4,6 +4,7 @@ on:
   schedule:
     - cron: '0 9 * * 1'
   workflow_dispatch:
+  pull_request:
 
 jobs:
   automerge:
@@ -19,7 +20,7 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           minimum-age-of-pr: '2'
-          blackout-periods: 'Sat,Sun,Dec 24-Jan 5,9:00-10:00'
+          blackout-periods: 'Sat,Sun,Dec 24-Jan 5'
 #          ignored-dependencies: 'react,react-dom,webpack'
 #          ignored-versions: 'eslint@8.0.0,lodash@*'
 #          always-allow: 'name:aws,github-action-*'
