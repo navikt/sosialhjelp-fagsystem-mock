@@ -1,0 +1,31 @@
+name: Automerge
+
+on:
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+jobs:
+  automerge:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+      statuses: read
+    steps:
+      - name: Automerge Dependabot PRs
+        uses: navikt/automerge-dependabot@v1.8.0
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          minimum-age-of-pr: '2'
+          blackout-periods: 'Sat,Sun,Dec 24-Jan 5,9:00-10:00'
+#          ignored-dependencies: 'react,react-dom,webpack'
+#          ignored-versions: 'eslint@8.0.0,lodash@*'
+#          always-allow: 'name:aws,github-action-*'
+#          always-allow-labels: 'security,automerge'
+          semver-filter: 'patch, minor'
+          merge-method: 'squash'
+          auto-approve: 'false'
+          update-branch-before-merge: 'true'
+          max-update-wait-seconds: '300'
