@@ -33,11 +33,13 @@ const utfallTekst: Record<Utfall, string> = {
 
 const beskrivVedtak = (soknad: FsSoknad, klage: Klage): string => {
   const hendelser = soknad.fiksDigisosSokerJson.sak.soker.hendelser;
-  const vedtak = hendelser.find(
-    (h): h is VedtakFattet =>
-      h.type === HendelseType.VedtakFattet &&
-      h.vedtaksfil.referanse.id === klage.vedtakFilreferanseId,
-  );
+  const vedtak = [...hendelser]
+    .reverse()
+    .find(
+      (h): h is VedtakFattet =>
+        h.type === HendelseType.VedtakFattet &&
+        h.vedtaksfil.referanse.id === klage.vedtakFilreferanseId,
+    );
   if (!vedtak)
     return `ukjent vedtak (ref. ${klage.vedtakReferanse ?? "mangler"})`;
   const tittel = hendelser
