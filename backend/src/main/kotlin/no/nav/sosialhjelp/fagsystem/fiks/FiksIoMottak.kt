@@ -75,19 +75,9 @@ class FiksIoMottak(
     internal fun handle(melding: MottattMelding, svar: SvarSender) {
         try {
             when (melding.meldingType) {
-                MELDINGSTYPE_SOKNAD -> { //todo flytt ut i funksjon
-                    val innhold = lesFiksIoInnhold(melding.dekryptertZipStream, objectMapper)
-                    val digisosId = innhold.digisosId ?: throw IllegalArgumentException("Fant ikke digisosId i meldingen")
-                    repository.lagreMottatt(
-                        digisosId = digisosId,
-                        fiksOrgId = fiksConfig.fiksOrgId,
-                        eksternRef = innhold.eksternRef,
-                        meldingId = melding.meldingId.uuid,
-                        sokerFnr = innhold.sokerFnr,
-                    )
-                    runBlocking(Dispatchers.IO) { service.opprettInitiellInnsynsfil(digisosId) }
+                MELDINGSTYPE_SOKNAD -> {
+                    handleSoknad(melding)
                     svar.svar(MELDINGSTYPE_SOKNAD_MOTTATT)
-                    log.info("Mottok søknad digisosId=$digisosId")
                 }
                 MELDINGSTYPE_ETTERSENDELSE -> {
                     handleEttersendelse(melding)
@@ -104,6 +94,20 @@ class FiksIoMottak(
             log.error("Feil ved håndtering av Fiks IO-melding ${melding.meldingId.uuid}: ${e.javaClass.simpleName}")
             svar.rejectWithRequeue()
         }
+    }
+
+    private fun handleSoknad(melding: MottattMelding) {
+        val innhold = lesFiksIoInnhold(melding.dekryptertZipStream, objectMapper)
+        val digisosId = innhold.digisosId ?: throw IllegalArgumentException("Fant ikke digisosId i meldingen")
+        repository.lagreMottatt(
+            digisosId = digisosId,
+            fiksOrgId = fiksConfig.fiksOrgId,
+            eksternRef = innhold.eksternRef,
+            meldingId = melding.meldingId.uuid,
+            sokerFnr = innhold.sokerFnr,
+        )
+        runBlocking(Dispatchers.IO) { service.opprettInitiellInnsynsfil(digisosId) }
+        log.info("Mottok søknad digisosId=$digisosId")
     }
 
     private fun handleEttersendelse(melding: MottattMelding) {
