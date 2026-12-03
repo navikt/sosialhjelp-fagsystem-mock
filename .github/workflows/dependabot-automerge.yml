@@ -1,0 +1,38 @@
+name: Automerge
+
+on:
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+jobs:
+  automerge:
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      # Token fra GitHub-appen (ikke GITHUB_TOKEN), slik at mergen trigger deploy-workflows
+      - name: Hent token fra GitHub-appen
+        id: app-token
+        uses: actions/create-github-app-token@v3.3.0
+        with:
+          client-id: ${{ vars.CLIENT_ID }}
+          private-key: ${{ secrets.PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-checks: read
+          permission-statuses: read
+      - name: Automerge Dependabot PRs
+        uses: navikt/automerge-dependabot@v1.8.0
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          minimum-age-of-pr: '2'
+          blackout-periods: 'Sat,Sun,Dec 24-Jan 5'
+#          ignored-dependencies: 'react,react-dom,webpack'
+#          ignored-versions: 'eslint@8.0.0,lodash@*'
+#          always-allow: 'name:aws,github-action-*'
+#          always-allow-labels: 'security,automerge'
+          semver-filter: 'patch, minor'
+          merge-method: 'merge'
+          auto-approve: 'false'
+          update-branch-before-merge: 'true'
+          max-update-wait-seconds: '300'

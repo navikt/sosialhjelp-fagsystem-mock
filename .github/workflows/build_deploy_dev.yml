@@ -1,4 +1,4 @@
-name: Build and deploy to dev
+name: Frontend
 
 on:
   push:
@@ -6,6 +6,10 @@ on:
       - main
     tags-ignore:
       - "**"
+    paths-ignore:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+  pull_request:
     paths-ignore:
       - "backend/**"
       - ".github/workflows/backend.yml"
@@ -17,12 +21,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: deploy-dev
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('frontend-pr-{0}', github.ref) || 'deploy-dev' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build-deploy:
-    name: Build and deploy ${{ matrix.variant }}
+    name: ${{ github.event_name == 'pull_request' && 'Build' || 'Build and deploy' }} ${{ matrix.variant }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -53,6 +57,7 @@ jobs:
         env:
           NEXT_PUBLIC_BASE_PATH: ${{ matrix.base_path }}
       - uses: nais/docker-build-push@v0
+        if: github.event_name != 'pull_request'
         id: docker-push
         with:
           team: teamdigisos
@@ -60,6 +65,7 @@ jobs:
           platforms: linux/amd64,linux/arm64/v8
           image_suffix: ${{ matrix.variant }}
       - name: Deploy
+        if: github.event_name != 'pull_request'
         uses: nais/deploy/actions/deploy@v2
         env:
           RESOURCE: nais.yaml

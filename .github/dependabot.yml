@@ -40,3 +40,17 @@ updates:
           - "minor"
     commit-message:
       prefix: "[npm]"
+
+  - package-ecosystem: "gradle"
+    directory: "/backend"
+    schedule:
+      interval: "daily"
+    commit-message:
+      prefix: "gradle"
+    groups:
+      minor:
+        update-types:
+          - "minor"
+      patch:
+        update-types:
+          - "patch"
