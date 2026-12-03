@@ -9,6 +9,10 @@ on:
     paths-ignore:
       - "backend/**"
       - ".github/workflows/backend.yml"
+  pull_request:
+    paths-ignore:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
   workflow_dispatch:
   schedule:
     - cron: '0 2 * * *'
@@ -17,8 +21,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: deploy-dev
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('frontend-pr-{0}', github.ref) || 'deploy-dev' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build-deploy:
@@ -53,6 +57,7 @@ jobs:
         env:
           NEXT_PUBLIC_BASE_PATH: ${{ matrix.base_path }}
       - uses: nais/docker-build-push@v0
+        if: github.event_name != 'pull_request'
         id: docker-push
         with:
           team: teamdigisos
@@ -60,6 +65,7 @@ jobs:
           platforms: linux/amd64,linux/arm64/v8
           image_suffix: ${{ matrix.variant }}
       - name: Deploy
+        if: github.event_name != 'pull_request'
         uses: nais/deploy/actions/deploy@v2
         env:
           RESOURCE: nais.yaml
