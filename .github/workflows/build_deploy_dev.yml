@@ -63,7 +63,7 @@ jobs:
           image_suffix: ${{ matrix.variant }}
       - name: Deploy
         if: github.event_name != 'pull_request'
-        uses: nais/deploy/actions/deploy@v2
+        uses: nais/deploy/actions/deploy@v3
         env:
           RESOURCE: nais.yaml
           CLUSTER: dev-gcp
