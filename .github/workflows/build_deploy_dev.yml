@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   build-deploy:
-    name: Build and deploy ${{ matrix.variant }}
+    name: ${{ github.event_name == 'pull_request' && 'Build' || 'Build and deploy' }} ${{ matrix.variant }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
