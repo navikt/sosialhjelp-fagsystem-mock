@@ -1,6 +1,6 @@
 plugins {
     kotlin("jvm") version "2.4.21"
-    id("io.ktor.plugin") version "3.6.0"
+    id("io.ktor.plugin") version "3.6.2"
 }
 
 group = "no.nav.sosialhjelp"
@@ -17,7 +17,7 @@ repositories {
     mavenCentral()
 }
 
-val ktorVersion = "3.6.0"
+val ktorVersion = "3.6.2"
 
 dependencies {
     // Ktor
@@ -34,7 +34,7 @@ dependencies {
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.20.0")
 
     // Database
-    implementation("org.postgresql:postgresql:42.7.14")
+    implementation("org.postgresql:postgresql:42.7.15")
     implementation("com.zaxxer:HikariCP:7.1.0")
     implementation("com.github.seratch:kotliquery:1.9.1")
     implementation("org.flywaydb:flyway-database-postgresql:13.11.1")
@@ -46,13 +46,13 @@ dependencies {
     implementation("com.google.cloud:google-cloud-secretmanager:2.62.0")
 
     // Logging
-    implementation("ch.qos.logback:logback-classic:1.6.6")
+    implementation("ch.qos.logback:logback-classic:1.6.8")
     implementation("net.logstash.logback:logstash-logback-encoder:9.0")
 
     testImplementation(kotlin("test"))
     testImplementation("io.ktor:ktor-server-test-host:$ktorVersion")
     testImplementation("io.ktor:ktor-client-mock:$ktorVersion")
-    testImplementation("io.kotest:kotest-assertions-core-jvm:6.2.6")
+    testImplementation("io.kotest:kotest-assertions-core-jvm:6.2.7")
     testImplementation("org.testcontainers:testcontainers-postgresql:2.0.5")
     testImplementation("io.mockk:mockk:1.14.12")
 }
