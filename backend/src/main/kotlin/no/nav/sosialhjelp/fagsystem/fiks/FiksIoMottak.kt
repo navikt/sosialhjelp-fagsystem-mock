@@ -28,6 +28,9 @@ const val MELDINGSTYPE_SOKNAD_MOTTATT = "no.nav.digisos.soknad.mottatt.v1"
 const val MELDINGSTYPE_ETTERSENDELSE_MOTTATT = "no.nav.digisos.ettersendelse.mottatt.v1"
 const val MELDINGSTYPE_KLAGE = "no.nav.digisos.klage.v1"
 const val MELDINGSTYPE_KLAGE_MOTTATT = "no.nav.digisos.klage.mottatt.v1"
+const val MELDINGSTYPE_KLAGEETTERSENDELSE = "no.nav.digisos.klageettersendelse.v1"
+const val MELDINGSTYPE_KLAGEETTERSENDELSE_MOTTATT = "no.nav.digisos.klageettersendelse.mottatt.v1"
+
 
 /**
  * For hver søknad: les digisosId fra meldingen, lagre saken, opprett initiell
@@ -86,6 +89,10 @@ class FiksIoMottak(
                 MELDINGSTYPE_KLAGE -> {
                     handleKlage(melding)
                     svar.svar(MELDINGSTYPE_KLAGE_MOTTATT)
+                }
+                MELDINGSTYPE_KLAGEETTERSENDELSE -> {
+                    log.info("Mottok klageettersendelse meldingId=${melding.meldingId.uuid}")
+                    svar.svar(MELDINGSTYPE_KLAGEETTERSENDELSE_MOTTATT)
                 }
                 else -> log.warn("Ukjent meldingstype ${melding.meldingType}, ack uten svar")
             }

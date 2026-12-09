@@ -1,23 +1,15 @@
 package no.nav.sosialhjelp.fagsystem
 
-import io.mockk.coEvery
-import io.mockk.coVerify
-import io.mockk.every
-import io.mockk.mockk
-import io.mockk.verify
+import io.mockk.*
 import no.ks.fiks.io.client.SvarSender
 import no.ks.fiks.io.client.model.MeldingId
 import no.ks.fiks.io.client.model.MottattMelding
 import no.nav.sosialhjelp.fagsystem.auth.TexasClient
 import no.nav.sosialhjelp.fagsystem.db.SakRepository
-import no.nav.sosialhjelp.fagsystem.fiks.FiksIoMottak
-import no.nav.sosialhjelp.fagsystem.fiks.MELDINGSTYPE_ETTERSENDELSE
-import no.nav.sosialhjelp.fagsystem.fiks.MELDINGSTYPE_ETTERSENDELSE_MOTTATT
-import no.nav.sosialhjelp.fagsystem.fiks.MELDINGSTYPE_KLAGE
-import no.nav.sosialhjelp.fagsystem.fiks.MELDINGSTYPE_KLAGE_MOTTATT
+import no.nav.sosialhjelp.fagsystem.fiks.*
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
-import java.util.UUID
+import java.util.*
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
@@ -81,7 +73,7 @@ class FiksIoMottakTest {
             service.registrerKlage(
                 match {
                     it.digisosId == digisosId && it.klageTekst == "Uenig" && it.vedtakReferanse == "vedtak-1" &&
-                        !it.klageJson.has("personIdentifikator") && !it.klageJson.has("navn") && it.klageJson.has("begrunnelse")
+                            !it.klageJson.has("personIdentifikator") && !it.klageJson.has("navn") && it.klageJson.has("begrunnelse")
                 },
                 any(),
             )
@@ -114,7 +106,40 @@ class FiksIoMottakTest {
         verify(exactly = 0) { svar.ack() }
     }
 
-    private fun nyttMottak(service: FagsystemService) =
+    @Test
+    fun `klageettersendelse mottatt`() {
+        val service = mockk<FagsystemService>(relaxed = true)
+        val melding = klageettersendelseMelding()
+        val svar = mockk<SvarSender>(relaxed = true)
+
+        nyttMottak(service).handle(melding, svar)
+
+        verifySequence {
+            svar.svar(MELDINGSTYPE_KLAGEETTERSENDELSE_MOTTATT)
+            svar.ack()
+        }
+        verify(exactly = 0) { svar.rejectWithRequeue() }
+    }
+
+    @Test
+    fun `prøver klageettersendelse på nytt ved feil`() {
+        val service = mockk<FagsystemService>(relaxed = true)
+        val melding = klageettersendelseMelding()
+        val svar = mockk<SvarSender>(relaxed = true)
+        every { svar.svar(MELDINGSTYPE_KLAGEETTERSENDELSE_MOTTATT) } throws IllegalStateException("Svar feilet")
+
+        nyttMottak(service).handle(melding, svar)
+
+        verifySequence {
+            svar.svar(MELDINGSTYPE_KLAGEETTERSENDELSE_MOTTATT)
+            svar.rejectWithRequeue()
+        }
+        verify(exactly = 0) { svar.ack() }
+    }
+
+    private fun nyttMottak(
+        service: FagsystemService,
+    ) =
         FiksIoMottak(
             ioConfig = mockk<FiksIoConfig>(relaxed = true),
             fiksConfig = mockk<FiksConfig>(relaxed = true),
@@ -123,6 +148,13 @@ class FiksIoMottakTest {
             objectMapper = objectMapper,
             service = service,
         )
+
+    private fun klageettersendelseMelding(): MottattMelding {
+        val melding = mockk<MottattMelding>()
+        every { melding.meldingType } returns MELDINGSTYPE_KLAGEETTERSENDELSE
+        every { melding.meldingId } returns MeldingId(UUID.randomUUID())
+        return melding
+    }
 
     private fun klagemelding(metadataDigisosId: UUID, klageDigisosId: UUID): MottattMelding {
         val buffer = ByteArrayOutputStream()
