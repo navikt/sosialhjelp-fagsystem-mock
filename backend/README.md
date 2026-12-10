@@ -35,10 +35,10 @@ Applikasjonen lytter på port `8080` og kjører Flyway-migreringer automatisk ve
 | `DB_JDBC_URL` | `jdbc:postgresql://localhost:5432/fagsystem?user=postgres&password=postgres` | JDBC-tilkobling til PostgreSQL. |
 | `DB_USERNAME` | *(valgfri)* | Databasebruker (overstyrer bruker i JDBC-URL). |
 | `DB_PASSWORD` | *(valgfri)* | Databasepassord. |
-| `AZURE_APP_CLIENT_ID` | *(av lokalt)* | Aktiverer Entra ID-validering på `/api/v1/*`. |
+| `AZURE_APP_CLIENT_ID` | *(av lokalt)* | Entra ID-klient-ID. Validering på `/api/v1/*` krever også begge `NAIS_TOKEN_*`-endepunktene. |
 | `AZURE_APP_PRE_AUTHORIZED_APPS` | `[]` | JSON-liste over tillatte `azp`-klienter. |
-| `NAIS_TOKEN_ENDPOINT` | - | Texas token-endepunkt (brukes til Maskinporten). |
-| `NAIS_TOKEN_INTROSPECTION_ENDPOINT` | - | Texas introspeksjonsendepunkt (brukes til Azure-validering). |
+| `NAIS_TOKEN_ENDPOINT` | - | Texas token-endepunkt (Maskinporten og Azure-validering). |
+| `NAIS_TOKEN_INTROSPECTION_ENDPOINT` | - | Texas introspeksjonsendepunkt (Azure-validering). |
 | `FIKS_BASE_URL` | `https://api.fiks.test.ks.no` | Base-URL for Fiks Digisos API. |
 | `FIKS_ORG_ID` | - | Fiks organisasjons-ID (UUID). |
 | `FIKS_INTEGRASJON_ID` | - | Integrasjons-ID (UUID) fra Nais-secret `fs-fiks-integrasjon-id`. |
