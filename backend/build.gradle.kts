@@ -1,5 +1,5 @@
 plugins {
-    kotlin("jvm") version "2.4.21"
+    kotlin("jvm") version "2.5.0"
     id("io.ktor.plugin") version "3.6.0"
 }
 
@@ -30,20 +30,20 @@ dependencies {
     implementation("io.ktor:ktor-serialization-jackson:$ktorVersion")
     implementation("io.ktor:ktor-client-cio:$ktorVersion")
     implementation("io.ktor:ktor-client-content-negotiation:$ktorVersion")
-    implementation("io.micrometer:micrometer-registry-prometheus:1.17.2")
-    implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.20.0")
+    implementation("io.micrometer:micrometer-registry-prometheus:1.18.0")
+    implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.23.0")
 
     // Database
     implementation("org.postgresql:postgresql:42.7.14")
     implementation("com.zaxxer:HikariCP:7.1.0")
     implementation("com.github.seratch:kotliquery:1.9.1")
-    implementation("org.flywaydb:flyway-database-postgresql:13.11.1")
+    implementation("org.flywaydb:flyway-database-postgresql:13.13.0")
 
     // Fiks
-    implementation("no.ks.fiks:digisos-klient:3.0.1")
+    implementation("no.ks.fiks:digisos-klient:3.1.3")
     implementation("no.ks.fiks:fiks-io-klient-java:5.9.0")
-    implementation("no.ks.fiks:kryptering:2.0.8")
-    implementation("com.google.cloud:google-cloud-secretmanager:2.62.0")
+    implementation("no.ks.fiks:kryptering:2.5.0")
+    implementation("com.google.cloud:google-cloud-secretmanager:2.104.0")
 
     // Logging
     implementation("ch.qos.logback:logback-classic:1.6.6")
