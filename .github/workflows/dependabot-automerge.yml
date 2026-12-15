@@ -8,7 +8,7 @@ on:
 jobs:
   automerge:
     permissions: {}
-    uses: navikt/sosialhjelp-ci/.github/workflows/dependabot_automerge.yml@main
+    uses: navikt/sosialhjelp-ci/.github/workflows/dependabot_automerge.yml@9005b15502fd483ff69b731bed79b83a513212a5
     secrets:
       CLIENT_ID: ${{ vars.CLIENT_ID }}
       PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}

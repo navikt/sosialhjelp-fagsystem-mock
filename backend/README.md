@@ -4,7 +4,7 @@ Kotlin/Ktor-backend for `fagsystem-fiks`. Integrerer mot KS Fiks Digisos API, Fi
 
 ## Forutsetninger
 
-- Java 21
+- Java 25
 - Docker (for lokal PostgreSQL og Testcontainers i testene)
 
 ## Kom i gang lokalt
