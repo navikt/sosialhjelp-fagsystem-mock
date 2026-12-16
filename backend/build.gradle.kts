@@ -37,13 +37,13 @@ dependencies {
     implementation("org.postgresql:postgresql:42.7.14")
     implementation("com.zaxxer:HikariCP:7.1.0")
     implementation("com.github.seratch:kotliquery:1.9.1")
-    implementation("org.flywaydb:flyway-database-postgresql:13.13.0")
+    implementation("org.flywaydb:flyway-database-postgresql:13.14.0")
 
     // Fiks
     implementation("no.ks.fiks:digisos-klient:3.1.4")
     implementation("no.ks.fiks:fiks-io-klient-java:5.9.1")
-    implementation("no.ks.fiks:kryptering:2.5.0")
-    implementation("com.google.cloud:google-cloud-secretmanager:2.104.0")
+    implementation("no.ks.fiks:kryptering:2.6.0")
+    implementation("com.google.cloud:google-cloud-secretmanager:2.105.0")
 
     // Logging
     implementation("ch.qos.logback:logback-classic:1.6.8")
