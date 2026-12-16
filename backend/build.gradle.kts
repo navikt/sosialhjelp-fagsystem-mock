@@ -31,7 +31,7 @@ dependencies {
     implementation("io.ktor:ktor-client-cio:$ktorVersion")
     implementation("io.ktor:ktor-client-content-negotiation:$ktorVersion")
     implementation("io.micrometer:micrometer-registry-prometheus:1.18.0")
-    implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.23.0")
+    implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.23.1")
 
     // Database
     implementation("org.postgresql:postgresql:42.7.14")
