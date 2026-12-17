@@ -6,6 +6,7 @@ const nextConfig = {
   assetPrefix: process.env.NEXT_PUBLIC_ASSET_PREFIX,
   output: "standalone",
   trailingSlash: true,
+  agentRules: false
 };
 
 module.exports = nextConfig;
