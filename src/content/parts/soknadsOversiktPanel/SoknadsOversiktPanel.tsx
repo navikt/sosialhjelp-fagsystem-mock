@@ -2,7 +2,10 @@ import React, { useState } from "react";
 import { RootState } from "../../../store";
 import { useDispatch, shallowEqual, useSelector } from "react-redux";
 import { FsSoknad } from "../../../redux/types";
-import { hentFsSoknadFraFiksEllerOpprettNy } from "../../../redux/actions";
+import {
+  hentFiksSaker,
+  hentFsSoknadFraFiksEllerOpprettNy,
+} from "../../../redux/actions";
 import {
   FIKSDIGISOSID_URL_PARAM,
   SET_AKTIV_SOKNAD,
@@ -56,6 +59,12 @@ const SoknadsOversiktPanel = () => {
         dispatch,
         model.fnr,
       );
+      if (
+        erFiksModus &&
+        !model.fiksSaker.some((sak) => sak.fiksDigisosId === fiksDigisosId)
+      ) {
+        hentFiksSaker(dispatch);
+      }
     } else if (
       fiksDigisosId.length !== 0 &&
       model.soknader.find((soknad) => soknad.fiksDigisosId === fiksDigisosId)
