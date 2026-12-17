@@ -3,9 +3,9 @@ import {
   Detail,
   Pagination,
   ToggleGroup,
-  UNSAFE_Combobox,
   VStack,
 } from "@navikt/ds-react";
+import { ComboboxSingle } from "@navikt/ds-react/PREVIEW";
 import { FiksSak } from "../../../redux/types";
 import FiksSakRad from "./FiksSakRad";
 import {
@@ -65,14 +65,13 @@ const FiksSakListe = ({
           <ToggleGroup.Item value="opprettet" label="Nyest" />
           <ToggleGroup.Item value="oppdatert" label="Sist oppdatert" />
         </ToggleGroup>
-        <UNSAFE_Combobox
+        <ComboboxSingle
           label="Filtrer på fødselsnummer"
           size="small"
           options={fnrOptions}
-          isMultiSelect={false}
-          selectedOptions={valgtFnr ? [valgtFnr] : []}
-          onToggleSelected={(fnr, isSelected) => {
-            setValgtFnr(isSelected ? fnr : null);
+          value={valgtFnr}
+          onChange={(fnr) => {
+            setValgtFnr(fnr);
             setSide(1);
           }}
         />
