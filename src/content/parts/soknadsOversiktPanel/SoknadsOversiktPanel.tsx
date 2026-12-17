@@ -7,10 +7,17 @@ import {
   FIKSDIGISOSID_URL_PARAM,
   SET_AKTIV_SOKNAD,
 } from "../../../redux/reducer";
-import { Button, Checkbox, Heading, Panel, TextField } from "@navikt/ds-react";
+import {
+  Button,
+  Checkbox,
+  Heading,
+  Box,
+  TextField,
+} from "@navikt/ds-react";
 import globals from "../../../app/globals.module.css";
 import styles from "./soknadsOversikt.module.css";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import FiksSakListe from "./FiksSakListe";
 
 const SoknadsOversiktPanel = () => {
   const { model, soknader, aktivSoknad } = useSelector(
@@ -27,6 +34,7 @@ const SoknadsOversiktPanel = () => {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
+  const erFiksModus = model.proxyInfo?.target === "fiks";
   const onSoknadClick = (fiksDigisosId: string) => {
     const urlParams = new URLSearchParams(Array.from(searchParams.entries()));
     urlParams.set(FIKSDIGISOSID_URL_PARAM, fiksDigisosId.trim());
@@ -65,56 +73,49 @@ const SoknadsOversiktPanel = () => {
   };
 
   return (
-    <Panel className={`${globals.panel} ${styles.soknad_oversikt}`}>
+    <Box className={`${globals.panel} ${styles.soknad_oversikt}`}>
       <Heading level="3" size="medium">
         Søknadvelger
       </Heading>
-      <ul className={styles.soknadliste}>
-        {soknader.map((soknad: FsSoknad, index: number) => {
-          return (
-            <li
-              id={"soknad_" + index}
-              key={"SoknadItem: " + soknad.fiksDigisosId}
-              className={
-                soknad.fiksDigisosId === aktivSoknad ? styles.valgtSoknad : ""
-              }
-            >
-              <Button
-                size="small"
-                variant="tertiary-neutral"
-                className={styles.soknad_button}
-                onClick={() => onSoknadClick(soknad.fiksDigisosId)}
+      {!erFiksModus && (
+        <ul className={styles.soknadliste}>
+          {soknader.map((soknad: FsSoknad, index: number) => {
+            return (
+              <li
+                id={"soknad_" + index}
+                key={"SoknadItem: " + soknad.fiksDigisosId}
+                className={
+                  soknad.fiksDigisosId === aktivSoknad ? styles.valgtSoknad : ""
+                }
               >
-                <>{soknad.fiksDigisosId}</>
-              </Button>
-            </li>
-          );
-        })}
-      </ul>
-      {model.proxyInfo?.target === "fiks" && (
-        <>
-          <Heading level="4" size="small">
-            Saker i Fiks
-          </Heading>
-          <ul className={styles.soknadliste}>
-            {model.fiksSaker.map((sak) => (
-              <li key={"FiksSak: " + sak.fiksDigisosId}>
                 <Button
                   size="small"
                   variant="tertiary-neutral"
                   className={styles.soknad_button}
-                  onClick={() => {
-                    if (!soknader.some((s) => s.fiksDigisosId === sak.fiksDigisosId)) {
-                      hentFsSoknadFraFiksEllerOpprettNy(sak.fiksDigisosId, dispatch, model.fnr);
-                    }
-                    onSoknadClick(sak.fiksDigisosId);
-                  }}
+                  onClick={() => onSoknadClick(soknad.fiksDigisosId)}
                 >
-                  {sak.fiksDigisosId} ({sak.kilde === "FIKS_IO" ? "mottatt" : "opprettet"})
+                  <>{soknad.fiksDigisosId}</>
                 </Button>
               </li>
-            ))}
-          </ul>
+            );
+          })}
+        </ul>
+      )}
+      {erFiksModus && (
+        <>
+          <Heading level="4" size="small">
+            Saker i Fiks
+          </Heading>
+          <FiksSakListe
+            saker={model.fiksSaker}
+            aktivSoknad={aktivSoknad}
+            onSakClick={(sakId) => {
+              if (!soknader.some((soknad) => soknad.fiksDigisosId === sakId)) {
+                hentFsSoknadFraFiksEllerOpprettNy(sakId, dispatch, model.fnr);
+              }
+              onSoknadClick(sakId);
+            }}
+          />
         </>
       )}
       <TextField
@@ -137,7 +138,7 @@ const SoknadsOversiktPanel = () => {
       >
         Hent / Opprett
       </Button>
-    </Panel>
+    </Box>
   );
 };
 
