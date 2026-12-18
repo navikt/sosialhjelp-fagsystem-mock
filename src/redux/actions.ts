@@ -66,6 +66,9 @@ export const sendNyHendelseOgOppdaterModel = (
     .then(() => {
       dispatch(VIS_SUCCESS_SNACKBAR());
       dispatch(actionToDispatchIfSuccess);
+      if (model.proxyInfo?.target === "fiks") {
+        hentFiksSaker(dispatch);
+      }
     })
     .catch((reason) => runOnErrorResponse(reason, dispatch))
     .finally(() => dispatch(TURN_OFF_LOADER()));
