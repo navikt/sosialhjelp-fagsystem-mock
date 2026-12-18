@@ -2,7 +2,8 @@
     flex-direction: column;
     gap: 8px;
     align-items: flex-start;
-    flex: 1 0 11rem;
+    flex: 0 0 22rem;
+    max-width: 100%;
 }
 
 .soknadliste {
