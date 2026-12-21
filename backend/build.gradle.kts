@@ -1,6 +1,6 @@
 plugins {
     kotlin("jvm") version "2.5.0"
-    id("io.ktor.plugin") version "3.6.2"
+    id("io.ktor.plugin") version "3.6.3"
 }
 
 group = "no.nav.sosialhjelp"
@@ -17,7 +17,7 @@ repositories {
     mavenCentral()
 }
 
-val ktorVersion = "3.6.2"
+val ktorVersion = "3.6.3"
 
 dependencies {
     // Ktor
@@ -30,11 +30,11 @@ dependencies {
     implementation("io.ktor:ktor-serialization-jackson:$ktorVersion")
     implementation("io.ktor:ktor-client-cio:$ktorVersion")
     implementation("io.ktor:ktor-client-content-negotiation:$ktorVersion")
-    implementation("io.micrometer:micrometer-registry-prometheus:1.18.0")
+    implementation("io.micrometer:micrometer-registry-prometheus:1.18.1")
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.23.1")
 
     // Database
-    implementation("org.postgresql:postgresql:42.7.14")
+    implementation("org.postgresql:postgresql:42.7.15")
     implementation("com.zaxxer:HikariCP:7.1.0")
     implementation("com.github.seratch:kotliquery:1.9.1")
     implementation("org.flywaydb:flyway-database-postgresql:13.14.0")
@@ -46,7 +46,7 @@ dependencies {
     implementation("com.google.cloud:google-cloud-secretmanager:2.105.0")
 
     // Logging
-    implementation("ch.qos.logback:logback-classic:1.6.8")
+    implementation("ch.qos.logback:logback-classic:1.6.10")
     implementation("net.logstash.logback:logstash-logback-encoder:9.0")
 
     testImplementation(kotlin("test"))
