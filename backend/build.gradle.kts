@@ -31,6 +31,8 @@ dependencies {
     implementation(libs.micrometer.registry.prometheus)
     implementation(libs.jackson.datatype.jsr310)
 
+    implementation(platform(libs.jackson.bom))
+
     // Database
     implementation(libs.postgresql)
     implementation(libs.hikaricp)

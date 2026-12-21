@@ -2,7 +2,8 @@
 kotlin = "2.5.0"
 ktor = "3.6.3"
 micrometer = "1.18.0"
-jackson = "2.23.1"
+jackson2 = "2.23.1"
+jackson = "3.1.7"
 postgresql = "42.7.14"
 hikaricp = "7.1.0"
 kotliquery = "1.9.1"
@@ -28,7 +29,8 @@ ktor-serialization-jackson = { module = "io.ktor:ktor-serialization-jackson", ve
 ktor-client-cio = { module = "io.ktor:ktor-client-cio", version.ref = "ktor" }
 ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
 micrometer-registry-prometheus = { module = "io.micrometer:micrometer-registry-prometheus", version.ref = "micrometer" }
-jackson-datatype-jsr310 = { module = "com.fasterxml.jackson.datatype:jackson-datatype-jsr310", version.ref = "jackson" }
+jackson-datatype-jsr310 = { module = "com.fasterxml.jackson.datatype:jackson-datatype-jsr310", version.ref = "jackson2" }
+jackson-bom = { module = "tools.jackson:jackson-bom", version.ref = "jackson" }
 postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
 hikaricp = { module = "com.zaxxer:HikariCP", version.ref = "hikaricp" }
 kotliquery = { module = "com.github.seratch:kotliquery", version.ref = "kotliquery" }
